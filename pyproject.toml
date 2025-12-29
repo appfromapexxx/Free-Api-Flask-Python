@@ -1,0 +1,39 @@
+[project]
+name = "taiwan-surname-ranking"
+version = "1.0.0"
+description = "使用台灣內政部開放資料 API 顯示姓氏排名的 Flask 網頁應用程式"
+# readme 在上層目錄
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+    { name = "appfromape" }
+]
+keywords = ["flask", "taiwan", "open-data", "api"]
+
+dependencies = [
+    "flask>=3.0.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+start = "main:app.run"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

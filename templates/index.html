@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>台灣姓氏排名 | 數據觀測站</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="{{ url_for('static', filename='bootstrap.min.css') }}" rel="stylesheet">
+    <!-- Custom styles -->
+    <link href="{{ url_for('static', filename='dashboard.css') }}" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Mobile Header -->
+    <header class="navbar-mobile">
+        <a href="#" class="sidebar-brand mb-0">
+            <span data-feather="database" style="color: var(--accent-color)"></span>
+            <span>姓氏排名</span>
+        </a>
+        <button class="btn btn-link text-white p-0" type="button" onclick="toggleSidebar()">
+            <span data-feather="menu"></span>
+        </button>
+    </header>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav id="sidebarMenu" class="sidebar">
+                <a href="#" class="sidebar-brand">
+                    <span data-feather="database" style="width: 28px; height: 28px; color: var(--accent-color)"></span>
+                    <span>數據觀測站</span>
+                </a>
+
+                <div class="nav flex-column gap-2">
+                    <a class="nav-link active" href="#">
+                        <span data-feather="home"></span>
+                        即時儀表板
+                    </a>
+                    <a class="nav-link" href="#chart-section">
+                        <span data-feather="bar-chart-2"></span>
+                        姓氏趨勢圖
+                    </a>
+                    <a class="nav-link" href="#table-section">
+                        <span data-feather="list"></span>
+                        詳細排名表
+                    </a>
+                    <div class="mt-4 mb-2 ps-3 text-uppercase small text-muted font-weight-bold"
+                        style="letter-spacing: 0.1em">
+                        系統
+                    </div>
+                    <a class="nav-link" href="https://od.moi.gov.tw/" target="_blank">
+                        <span data-feather="external-link"></span>
+                        開放資料源
+                    </a>
+                    <a class="nav-link" href="https://github.com/appfromapexxx/Free-Api-Flask-Python" target="_blank">
+                        <span data-feather="github"></span>
+                        GitHub 專案
+                    </a>
+                </div>
+
+                <div class="mt-auto pt-5">
+                    <div class="p-3 rounded-4 bg-primary bg-opacity-10 border border-primary border-opacity-20">
+                        <p class="small mb-0 text-white-50">資料更新時間</p>
+                        <p class="small mb-0 fw-bold">{{ current_year }}年 統計資料</p>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold mb-1">台灣姓氏排名</h1>
+                        <p class="text-secondary mb-0">基於內政部開放資料之人口統計觀察</p>
+                    </div>
+                    <div class="d-none d-md-block">
+                        <span
+                            class="badge rounded-pill px-3 py-2 bg-white bg-opacity-10 border border-white border-opacity-10">
+                            <span class="text-secondary">總體樣本數：</span> 15~64歲人口
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="card p-4 h-100">
+                            <p class="text-secondary small text-uppercase mb-2 fw-bold">第一大姓</p>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="stat-value">陳</span>
+                                <span
+                                    class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20">+{{
+                                    ranks[0] if n > 0 else 'N/A' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-4 h-100">
+                            <p class="text-secondary small text-uppercase mb-2 fw-bold">資料筆數</p>
+                            <div class="stat-value">{{ n }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-4 h-100">
+                            <p class="text-secondary small text-uppercase mb-2 fw-bold">資料來源</p>
+                            <div class="small fw-medium text-white-50">內政部開放資料平台</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Card -->
+                <div id="chart-section" class="card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title mb-0">前 10 大姓氏人口分布趨勢 ({{ current_year }}年)</h5>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary border-0" type="button">
+                                <span data-feather="download"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="height: 350px;">
+                        <canvas id="myChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Table Card -->
+                <div id="table-section" class="card p-4 overflow-hidden">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title mb-0">詳細排名列表</h5>
+                        <div class="input-group w-auto">
+                            <span class="input-group-text bg-transparent border-0 pe-0 text-secondary">
+                                <span data-feather="search" style="width: 16px"></span>
+                            </span>
+                            <input type="text" class="form-control bg-transparent border-0 text-white"
+                                placeholder="搜尋姓氏...">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>姓氏</th>
+                                    <th>總人數</th>
+                                    <th>年齡層</th>
+                                    <th>年份</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if n > 0 %}
+                                {% for i in range(n): %}
+                                <tr>
+                                    <td><span class="text-white-50">{{ ranks[i] }}</span></td>
+                                    <td><span class="fw-bold">{{ names[i] }}</span></td>
+                                    <td>{{ "{:,}".format(nums[i]|int) }}</td>
+                                    <td><span class="badge bg-white bg-opacity-5 text-secondary border-0">15~64歲</span>
+                                    </td>
+                                    <td>{{ years[i] }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <span data-feather="alert-circle" class="mb-2"></span><br>
+                                            暫無資料 (API 伺服器目前忙碌中)
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons@4.28.0/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+
+    <script>
+        // Initialize Feather
+        feather.replace();
+
+        // Toggle Sidebar for Mobile
+        function toggleSidebar() {
+            document.getElementById('sidebarMenu').classList.toggle('show');
+        }
+
+        // Chart Data from Flask
+        var chartNames = {{ chart_names| safe }};
+        var chartNums = {{ chart_nums| safe }};
+
+        if (chartNames && chartNames.length > 0) {
+            var ctx = document.getElementById('myChart').getContext('2d');
+
+            // Create Gradient
+            var gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+            gradient.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartNames,
+                    datasets: [{
+                        label: '人口數',
+                        data: chartNums,
+                        fill: true,
+                        backgroundColor: gradient,
+                        borderColor: '#38bdf8',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#38bdf8',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleFont: { family: 'Outfit', size: 14 },
+                            bodyFont: { family: 'Outfit', size: 13 },
+                            padding: 12,
+                            borderColor: 'rgba(255, 255, 255, 0.1)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function (context) {
+                                    return ' 人口數: ' + context.raw.toLocaleString() + ' 人';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'Outfit' },
+                                callback: value => value.toLocaleString()
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'Outfit' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>
